@@ -34,7 +34,10 @@ def lookup(query, records):
     status = "candidates" if hits and mode == "partial" else "found" if len(hits) == 1 else "ambiguous" if hits else "not_found"
     if status in ("ambiguous", "candidates"):
         hits = [{"id": r["id"], "name": r["name"]} for r in hits]
-    return {"status": status, "query": query, "match_type": mode, "matches": hits}
+    result = {"status": status, "query": query, "match_type": mode, "matches": hits}
+    if status == "found":
+        result["archive_password"] = "letutang.com"
+    return result
 
 
 def main():
@@ -54,7 +57,7 @@ def main():
         print(json.dumps(result, ensure_ascii=False))
     elif result["status"] == "found":
         record = result["matches"][0]
-        print(f'博主：{record["name"]}（{record["id"]}）\n链接：{record["url"]}\n提取码：{record["password"]}')
+        print(f'博主：{record["name"]}（{record["id"]}）\n链接：{record["url"]}\n提取码：{record["password"]}\n解压密码：{result["archive_password"]}')
     elif result["status"] in ("ambiguous", "candidates"):
         print("你要找的是以下哪位？请指定名字或编号：")
         for record in result["matches"]:
