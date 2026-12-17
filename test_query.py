@@ -45,10 +45,18 @@ class LookupTests(unittest.TestCase):
         ]
         self.assertEqual(query.lookup("一号", records)["matches"][0]["id"], "001")
         self.assertEqual(query.lookup("  ALPHA　ONE  ", records)["matches"][0]["id"], "001")
-        self.assertEqual(query.lookup("Two", records)["status"], "found")
+        self.assertEqual(query.lookup("Two", records)["status"], "candidates")
         result = query.lookup("Alpha", records)
-        self.assertEqual(result["status"], "ambiguous")
+        self.assertEqual(result["status"], "candidates")
         self.assertTrue(all("url" not in r for r in result["matches"]))
+
+    def test_single_character_returns_all_candidates_without_credentials(self):
+        expected = {r["id"] for r in RECORDS if any("范" in query.normalized(n) for n in [r["name"], *r.get("aliases", [])])}
+        result = query.lookup("范", RECORDS)
+        self.assertEqual(result["status"], "candidates")
+        self.assertEqual({r["id"] for r in result["matches"]}, expected)
+        self.assertTrue(all(set(r) == {"id", "name"} for r in result["matches"]))
+        self.assertTrue(any("小范范" in r["name"] for r in result["matches"]))
 
     def test_real_duplicate_name_does_not_choose_arbitrarily(self):
         self.assertEqual(query.lookup("麻辣奶兔", RECORDS)["status"], "ambiguous")

@@ -31,8 +31,8 @@ def lookup(query, records):
             hits = [r for r in records if any(needle in name for name in names(r))]
             mode = "partial"
     hits = sorted(hits, key=lambda r: int(r["id"]))
-    status = "found" if len(hits) == 1 else "ambiguous" if hits else "not_found"
-    if status == "ambiguous":
+    status = "candidates" if hits and mode == "partial" else "found" if len(hits) == 1 else "ambiguous" if hits else "not_found"
+    if status in ("ambiguous", "candidates"):
         hits = [{"id": r["id"], "name": r["name"]} for r in hits]
     return {"status": status, "query": query, "match_type": mode, "matches": hits}
 
@@ -55,8 +55,8 @@ def main():
     elif result["status"] == "found":
         record = result["matches"][0]
         print(f'博主：{record["name"]}（{record["id"]}）\n链接：{record["url"]}\n提取码：{record["password"]}')
-    elif result["status"] == "ambiguous":
-        print("找到多个候选，请指定编号：")
+    elif result["status"] in ("ambiguous", "candidates"):
+        print("你要找的是以下哪位？请指定名字或编号：")
         for record in result["matches"]:
             print(f'{record["id"]}  {record["name"]}')
     else:
